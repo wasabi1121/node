@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Node Aggregator</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="bg-shape shape-a"></div>
+    <div class="bg-shape shape-b"></div>
+
+    <main class="layout">
+      <header class="hero panel">
+        <div>
+          <p class="eyebrow">实时节点聚合</p>
+          <h1>Node Aggregator</h1>
+          <p class="sub">多订阅源合并、去重、实时同步，并一键导入主流代理客户端。</p>
+        </div>
+        <div class="hero-actions">
+          <button id="refreshBtn" class="btn btn-primary">立即同步</button>
+          <button id="logoutBtn" class="btn">退出登录</button>
+        </div>
+      </header>
+
+      <section class="stats-grid">
+        <article class="stat panel">
+          <p>来源数量</p>
+          <h2 id="sourceCount">0</h2>
+        </article>
+        <article class="stat panel">
+          <p>启用来源</p>
+          <h2 id="enabledCount">0</h2>
+        </article>
+        <article class="stat panel">
+          <p>手动节点</p>
+          <h2 id="manualCount">0</h2>
+        </article>
+        <article class="stat panel">
+          <p>聚合节点</p>
+          <h2 id="nodeCount">0</h2>
+        </article>
+        <article class="stat panel">
+          <p>最后成功同步</p>
+          <h2 id="lastSuccess">--</h2>
+        </article>
+      </section>
+
+      <section class="two-col">
+        <article class="panel">
+          <h3>添加订阅源</h3>
+          <form id="sourceForm" class="form">
+            <label>
+              名称
+              <input id="sourceName" required placeholder="例如：机场-A" />
+            </label>
+            <label>
+              订阅 URL
+              <input id="sourceUrl" required placeholder="https://example.com/sub 或 sub://..." />
+            </label>
+            <label class="checkbox-line">
+              <input id="sourceEnabled" type="checkbox" checked />
+              默认启用
+            </label>
+            <button class="btn btn-primary" type="submit">新增来源</button>
+          </form>
+        </article>
+
+        <article class="panel">
+          <h3>统一订阅</h3>
+          <div class="sub-box">
+            <p class="hint">Base64（兼容多数客户端）</p>
+            <input id="subBase64" readonly />
+            <div class="btn-row">
+              <button data-copy="subBase64" class="btn">复制链接</button>
+              <button id="rotateTokenBtn" class="btn btn-danger" type="button">轮换订阅 Token</button>
+            </div>
+          </div>
+
+          <div class="import-grid">
+            <a id="importLoon" class="btn btn-ghost" href="#">导入 Loon</a>
+            <a id="importVerge" class="btn btn-ghost" href="#">导入 Clash Verge</a>
+            <a id="importV2rayN" class="btn btn-ghost" href="#">导入 v2rayN</a>
+            <a id="importShadowrocket" class="btn btn-ghost" href="#">导入 Shadowrocket</a>
+          </div>
+          <p class="hint">如果按钮无法唤起客户端，请先复制订阅链接手动导入。</p>
+        </article>
+      </section>
+
+      <section class="panel">
+        <h3>添加单条节点</h3>
+        <form id="manualNodeForm" class="form">
+          <label>
+            名称（可选）
+            <input id="manualNodeName" placeholder="例如：备用-香港-01" />
+          </label>
+          <label>
+            节点内容（单行）
+            <textarea
+              id="manualNodeValue"
+              rows="3"
+              required
+              placeholder="例如：vmess://... 或 vless://..."
+            ></textarea>
+          </label>
+          <label class="checkbox-line">
+            <input id="manualNodeEnabled" type="checkbox" checked />
+            默认启用
+          </label>
+          <button class="btn btn-primary" type="submit">新增单条节点</button>
+        </form>
+      </section>
+
+      <section class="panel">
+        <h3>来源列表</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>名称</th>
+                <th>状态</th>
+                <th>URL</th>
+                <th>最近节点</th>
+                <th>最近错误</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="sourceTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h3>手动节点列表</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>名称</th>
+                <th>状态</th>
+                <th>节点</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="manualNodeTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h3>节点预览（前 30 条）</h3>
+        <pre id="preview" class="preview"></pre>
+      </section>
+    </main>
+
+    <template id="rowTpl">
+      <tr>
+        <td data-key="name"></td>
+        <td data-key="enabled"></td>
+        <td data-key="url"></td>
+        <td data-key="count"></td>
+        <td data-key="error"></td>
+        <td>
+          <button data-action="toggle" class="btn btn-small"></button>
+          <button data-action="delete" class="btn btn-small btn-danger">删除</button>
+        </td>
+      </tr>
+    </template>
+
+    <template id="nodeRowTpl">
+      <tr>
+        <td data-key="name"></td>
+        <td data-key="enabled"></td>
+        <td data-key="node"></td>
+        <td>
+          <button data-action="toggle" class="btn btn-small"></button>
+          <button data-action="delete" class="btn btn-small btn-danger">删除</button>
+        </td>
+      </tr>
+    </template>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

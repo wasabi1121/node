@@ -1,0 +1,10 @@
+{
+  "name": "vpn-node-aggregator",
+  "version": "1.0.0",
+  "description": "VPN 节点聚合与订阅分发工具",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
